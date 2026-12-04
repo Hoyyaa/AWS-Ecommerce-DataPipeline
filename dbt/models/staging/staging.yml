@@ -1,0 +1,142 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: This table contains the staging data for customers.
+    columns:
+      - name: customer_id
+        description: The unique identifier for each customer.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: stg_geolocation
+    description: This table contains the staging data for geolocation.
+    columns:
+      - name: geolocation_zip_code_prefix
+        description: The zip code prefix for the geolocation.
+        data_tests:
+          - not_null
+
+  - name: stg_order_items
+    description: This table contains the staging data for order items.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - order_id
+              - order_item_id
+    columns:
+      - name: order_id
+        description: The unique identifier for each order.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: order_item_id
+        description: The unique identifier for each order item.
+        data_tests:
+          - not_null
+
+  - name: stg_order_payments
+    description: This table contains the staging data for order payments.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [order_id, payment_sequential]
+    columns:
+      - name: order_id
+        description: The unique identifier for each order.
+        data_tests:
+          - not_null
+      - name: payment_sequential
+        description: The sequential number of the payment for the order.
+        data_tests:
+          - not_null
+      - name: payment_type
+        description: The payment method used for the order.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [credit_card, boleto, voucher, debit_card, not_defined]
+
+  - name: stg_order_reviews
+    description: This table contains the staging data for order reviews.
+    columns:
+      - name: review_id
+        description: The unique identifier for each review.
+        data_tests:
+          - not_null
+      - name: order_id
+        description: The unique identifier for each order.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+              config:
+                severity: warn
+      - name: review_score
+        description: The score given in the review.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+
+  - name: stg_orders
+    description: This table contains the staging data for orders.
+    columns:
+      - name: order_id
+        description: The unique identifier for each order.
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: The unique identifier for each customer.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: order_status
+        description: The current status of the order.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [created, approved, invoiced, processing, shipped, delivered, unavailable, canceled]
+
+  - name: stg_product_category_name_translation
+    description: This table contains the staging data for product category name translations.
+    columns:
+      - name: product_category_name
+        description: The name of the product category.
+        data_tests:
+          - not_null
+          - unique
+      - name: product_category_name_english
+        description: The English translation of the product category name.
+        data_tests:
+          - not_null
+
+  - name: stg_products
+    description: This table contains the staging data for products.
+    columns:
+      - name: product_id
+        description: The unique identifier for each product.
+        data_tests:
+          - not_null
+          - unique
+
+  - name: stg_sellers
+    description: This table contains the staging data for sellers.
+    columns:
+      - name: seller_id
+        description: The unique identifier for each seller.
+        data_tests:
+          - not_null
+          - unique
