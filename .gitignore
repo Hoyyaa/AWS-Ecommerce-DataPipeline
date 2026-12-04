@@ -1,0 +1,25 @@
+# Credentials
+.env
+.env.*
+!.env.example
+profiles.yml
+.aws/
+.vscode/
+.user.yml
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# dbt
+target/
+dbt_packages/
+logs/
+
+# Local datasets
+data/
+*.csv
+*.parquet
+*.zip
