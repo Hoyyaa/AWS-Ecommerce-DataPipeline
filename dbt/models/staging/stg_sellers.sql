@@ -1,8 +1,10 @@
-{{ config(materialized='view') }}
+with source as (
+    select * from {{ source('raw', 'sellers') }}
+)
 
 select
-    trim(seller_id) as seller_id,
-    trim(seller_zip_code_prefix) as seller_zip_code_prefix,
-    trim(seller_city) as seller_city,
-    trim(seller_state) as seller_state
-from {{ source('raw', 'sellers') }}
+    seller_id,
+    seller_zip_code_prefix as zip_code_prefix,
+    seller_city as city,
+    seller_state as state
+from source

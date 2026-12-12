@@ -13,7 +13,7 @@ models:
   - name: stg_geolocation
     description: This table contains the staging data for geolocation.
     columns:
-      - name: geolocation_zip_code_prefix
+      - name: zip_code_prefix
         description: The zip code prefix for the geolocation.
         data_tests:
           - not_null
@@ -64,6 +64,10 @@ models:
 
   - name: stg_order_reviews
     description: This table contains the staging data for order reviews.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [review_id, order_id]
     columns:
       - name: review_id
         description: The unique identifier for each review.
@@ -113,12 +117,12 @@ models:
   - name: stg_product_category_name_translation
     description: This table contains the staging data for product category name translations.
     columns:
-      - name: product_category_name
+      - name: category_name_pt
         description: The name of the product category.
         data_tests:
           - not_null
           - unique
-      - name: product_category_name_english
+      - name: category_name_en
         description: The English translation of the product category name.
         data_tests:
           - not_null

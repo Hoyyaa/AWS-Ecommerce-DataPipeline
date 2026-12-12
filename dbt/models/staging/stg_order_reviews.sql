@@ -1,11 +1,13 @@
-{{ config(materialized='view') }}
+with source as (
+    select * from {{ source('raw', 'order_reviews') }}
+)
 
 select
-    trim(review_id) as review_id,
-    trim(order_id) as order_id,
-    review_score,
-    trim(review_comment_title) as review_comment_title,
-    trim(review_comment_message) as review_comment_message,
-    review_creation_date,
-    review_answer_timestamp
-from {{ source('raw', 'order_reviews') }}
+    review_id,
+    order_id,
+    cast(review_score as integer) as review_score,
+    review_comment_title,
+    review_comment_message,
+    cast(review_creation_date as timestamp) as created_at,
+    cast(review_answer_timestamp as timestamp) as answered_at
+from source
