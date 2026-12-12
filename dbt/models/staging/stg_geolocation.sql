@@ -1,9 +1,11 @@
-{{ config(materialized='view') }}
+with source as (
+    select * from {{ source('raw', 'geolocation') }}
+)
 
 select
-    trim(geolocation_zip_code_prefix) as geolocation_zip_code_prefix,
-    geolocation_lat,
-    geolocation_lng,
-    trim(geolocation_city) as geolocation_city,
-    trim(geolocation_state) as geolocation_state
-from {{ source('raw', 'geolocation') }}
+    geolocation_zip_code_prefix as zip_code_prefix,
+    cast(geolocation_lat as double precision) as latitude,
+    cast(geolocation_lng as double precision) as longitude,
+    geolocation_city as city,
+    geolocation_state as state
+from source
