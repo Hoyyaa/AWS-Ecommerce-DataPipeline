@@ -1,6 +1,8 @@
-{{ config(materialized='view') }}
+with source as (
+    select * from {{ source('raw', 'product_category_name_translation') }}
+)
 
 select
-    trim(product_category_name) as product_category_name,
-    trim(product_category_name_english) as product_category_name_english
-from {{ source('raw', 'product_category_name_translation') }}
+    product_category_name as category_name_pt,
+    product_category_name_english as category_name_en
+from source
