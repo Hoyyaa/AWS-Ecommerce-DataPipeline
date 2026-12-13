@@ -13,5 +13,34 @@ services:
       - ../data:/data:ro
       - ../sql:/sql:ro
 
+  airflow:
+    build:
+      context: ..
+      dockerfile: docker/airflow.Dockerfile
+    container_name: olist-airflow
+    command: standalone
+    # Run as the host user so it can read ~/.aws and write data/bronze.
+    user: "${AIRFLOW_UID:-1000}:0"
+    env_file: ../.env
+    environment:
+      SOURCE_PG_HOST: source-db
+      SOURCE_PG_PORT: "5432"
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      DBT_TARGET_PATH: /tmp/dbt_target
+      DBT_LOG_PATH: /tmp/dbt_logs
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - airflow_home:/opt/airflow
+      - ../airflow/dags:/opt/airflow/dags:ro
+      - ../scripts:/opt/project/scripts:ro
+      - ../sql:/opt/project/sql:ro
+      - ../dbt:/opt/project/dbt
+      - ../data:/opt/project/data
+      - ${HOME}/.aws:/home/airflow/.aws:ro
+    depends_on:
+      - source-db
+
 volumes:
   source_pg_data:
+  airflow_home:
