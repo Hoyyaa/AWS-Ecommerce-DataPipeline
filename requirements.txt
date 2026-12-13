@@ -1,0 +1,8 @@
+# Export: Postgres -> Parquet -> S3
+boto3==1.44.7
+psycopg2-binary==2.9.13
+pyarrow==26.0.1
+python-dotenv==1.2.4
+
+# Transform
+dbt-redshift==1.11.2
