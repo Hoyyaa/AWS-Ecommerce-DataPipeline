@@ -14,5 +14,4 @@ sources:
       - name: products
       - name: sellers
       - name: order_reviews
-      - name: geolocation
       - name: product_category_name_translation

@@ -10,14 +10,6 @@ models:
           - not_null
           - unique
 
-  - name: stg_geolocation
-    description: This table contains the staging data for geolocation.
-    columns:
-      - name: zip_code_prefix
-        description: The zip code prefix for the geolocation.
-        data_tests:
-          - not_null
-
   - name: stg_order_items
     description: This table contains the staging data for order items.
     data_tests:
